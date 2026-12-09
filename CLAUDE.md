@@ -26,4 +26,4 @@
 ## Development Workflow
 - Write tests before implementation
 - Ensure all tests pass before committing
-- CI runs tests on Python 3.10-3.14
+- CI runs tests on Python 3.10-3.15
