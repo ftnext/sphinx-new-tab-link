@@ -33,6 +33,26 @@ def test_see_external_link_with_icon(built_html_path: Path) -> None:
     assert ref.text == "httpbin"
 
 
+def test_see_one_icon_with_role_and_automatic_icons(
+    make_app, builder: str, prepared_srcdir: Path
+) -> None:
+    app = make_app(
+        builder,
+        srcdir=prepared_srcdir,
+        confoverrides={"new_tab_link_show_external_link_icon": True},
+    )
+    app.build()
+    references = extract_references(app.outdir / "index.html")
+    ordinary, explicit, internal = references[:3]
+
+    assert_reference_is_external_with_icon(ordinary, "https://example.com/")
+    assert len(ordinary.find_all("svg")) == 1
+    assert_reference_is_external_with_icon(explicit, "https://httpbin.org/")
+    assert len(explicit.find_all("svg")) == 1
+    assert_reference_is_not_external(internal)
+    assert not internal.svg
+
+
 def test_see_internal_link_without_icon(built_html_path: Path) -> None:
     references = extract_references(built_html_path)
 
