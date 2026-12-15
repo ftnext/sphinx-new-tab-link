@@ -15,3 +15,9 @@ Section 2
 =========
 
 Internal link: :icon-link:`ref_to_section1`
+
+.. raw:: html
+
+   <span id="custom_ID"></span>
+
+Direct link to an ID: :icon-link:`Custom anchor <custom_ID>`

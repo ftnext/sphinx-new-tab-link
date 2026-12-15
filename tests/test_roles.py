@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from bs4 import BeautifulSoup, Tag
 
 from .helpers import (
     assert_reference_is_external,
@@ -39,6 +40,25 @@ def test_see_internal_link_without_icon(built_html_path: Path) -> None:
     ref = references[2]
     assert_reference_is_not_external(ref)
     assert not ref.svg
+
+
+def test_internal_link_points_to_section(built_html_path: Path) -> None:
+    soup = BeautifulSoup(built_html_path.read_text(), "html.parser")
+    ref = soup.find("a", class_="reference internal")
+    target = soup.find(id="ref-to-section1")
+
+    assert isinstance(ref, Tag)
+    assert isinstance(target, Tag)
+    assert ref["href"] == f"#{target['id']}"
+
+
+def test_internal_link_preserves_direct_id(built_html_path: Path) -> None:
+    soup = BeautifulSoup(built_html_path.read_text(), "html.parser")
+    ref = soup.find("a", string="Custom anchor")
+
+    assert isinstance(ref, Tag)
+    assert soup.find(id="custom_ID") is not None
+    assert ref["href"] == "#custom_ID"
 
 
 def test_regression_1(built_html_path: Path) -> None:
