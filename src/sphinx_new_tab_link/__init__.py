@@ -6,7 +6,7 @@ from sphinx.util.typing import ExtensionMetadata
 from sphinxcontrib.kasane import new_translator_class_for_builder
 
 from sphinx_new_tab_link.core import add_icon_to_reference
-from sphinx_new_tab_link.roles import IconLinkRole
+from sphinx_new_tab_link.roles import IconLinkRole, resolve_icon_link_targets
 
 __VERSION__ = "0.8.3"
 
@@ -48,6 +48,7 @@ def setup(app: Sphinx) -> ExtensionMetadata:
     app.add_config_value("new_tab_link_enable_referrer", False, "html")
     app.add_role("icon-link", IconLinkRole())
     app.add_css_file("sphinx-new-tab-link.css")
+    app.connect("doctree-read", resolve_icon_link_targets)
 
     html_translator_handler = new_translator_class_for_builder(
         "html", NewTabLinkHTMLTranslatorMixin, "NewTabLinkHTMLTranslator"
