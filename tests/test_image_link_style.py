@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
-from bs4 import BeautifulSoup
+import turbohtml
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -21,9 +21,9 @@ def directory_name() -> str:
 
 def test_image_link_stylesheet_is_included(built_html_path: Path) -> None:
     contents = built_html_path.read_text()
-    soup = BeautifulSoup(contents, "html.parser")
+    document = turbohtml.parse(contents)
 
-    stylesheet = soup.select_one(
+    stylesheet = document.select_one(
         'link[href^="_static/sphinx-new-tab-link.css"]'
     )
 
