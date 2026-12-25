@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
-from bs4 import BeautifulSoup, Tag
+import turbohtml
 
 from .helpers import (
     assert_reference_is_external,
@@ -51,7 +51,7 @@ def test_see_one_icon_with_role_and_automatic_icons(
     assert_reference_is_external_with_icon(explicit, "https://httpbin.org/")
     assert len(explicit.find_all("svg")) == 1
     assert_reference_is_not_external(internal)
-    assert not internal.svg
+    assert not internal.find("svg")
 
 
 def test_see_internal_link_without_icon(built_html_path: Path) -> None:
@@ -59,26 +59,26 @@ def test_see_internal_link_without_icon(built_html_path: Path) -> None:
 
     ref = references[2]
     assert_reference_is_not_external(ref)
-    assert not ref.svg
+    assert not ref.find("svg")
 
 
 def test_internal_link_points_to_section(built_html_path: Path) -> None:
-    soup = BeautifulSoup(built_html_path.read_text(), "html.parser")
-    ref = soup.find("a", class_="reference internal")
-    target = soup.find(id="ref-to-section1")
+    document = turbohtml.parse(built_html_path.read_text())
+    ref = document.select_one("a.reference.internal")
+    target = document.find(id="ref-to-section1")
 
-    assert isinstance(ref, Tag)
-    assert isinstance(target, Tag)
-    assert ref["href"] == f"#{target['id']}"
+    assert isinstance(ref, turbohtml.Element)
+    assert isinstance(target, turbohtml.Element)
+    assert ref.attrs["href"] == f"#{target.attrs['id']}"
 
 
 def test_internal_link_preserves_direct_id(built_html_path: Path) -> None:
-    soup = BeautifulSoup(built_html_path.read_text(), "html.parser")
-    ref = soup.find("a", string="Custom anchor")
+    document = turbohtml.parse(built_html_path.read_text())
+    ref = document.find("a", text="Custom anchor")
 
-    assert isinstance(ref, Tag)
-    assert soup.find(id="custom_ID") is not None
-    assert ref["href"] == "#custom_ID"
+    assert isinstance(ref, turbohtml.Element)
+    assert document.find(id="custom_ID") is not None
+    assert ref.attrs["href"] == "#custom_ID"
 
 
 def test_regression_1(built_html_path: Path) -> None:

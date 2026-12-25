@@ -42,7 +42,7 @@ def test_can_see_icon_with_image_directive_target(
         "https://www.flickr.com/photos/pyconjp/48743997848/"
         "in/album-72157710870622516/",
     )
-    assert ref.img
+    assert ref.find("img")
 
 
 def test_can_see_icon_with_figure_directive_target(
@@ -56,4 +56,4 @@ def test_can_see_icon_with_figure_directive_target(
         "https://www.flickr.com/photos/pyconjp/48818171768/"
         "in/album-72157710870622516/",
     )
-    assert ref.img
+    assert ref.find("img")

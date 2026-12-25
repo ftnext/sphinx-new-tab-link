@@ -3,7 +3,7 @@ from __future__ import annotations
 import shutil
 from typing import TYPE_CHECKING
 
-from bs4 import BeautifulSoup
+import turbohtml
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -16,34 +16,34 @@ def prepare_files(test_root: Path, test_tempdir: Path) -> None:
 
 def extract_references(html_path: Path):
     contents = html_path.read_text()
-    soup = BeautifulSoup(contents, "html.parser")
-    return soup.find_all("a", {"class": "reference"})
+    document = turbohtml.parse(contents)
+    return document.find_all("a", class_="reference")
 
 
 def assert_reference_is_external(reference, expected_url: str) -> None:
-    assert reference["href"] == expected_url
+    assert reference.attrs["href"] == expected_url
     assert_referrer_disabled_reference(reference)
 
 
 def assert_reference_attributes(reference) -> None:
-    assert "external" in reference["class"]
-    assert reference["target"] == "_blank"
+    assert "external" in reference.attrs["class"]
+    assert reference.attrs["target"] == "_blank"
 
 
 def assert_referrer_disabled_reference(reference) -> None:
     assert_reference_attributes(reference)
-    assert reference["rel"] == ["noreferrer"]
+    assert reference.attrs["rel"] == ["noreferrer"]
 
 
 def assert_reference_is_external_with_icon(
     reference, expected_url: str
 ) -> None:
     assert_reference_is_external(reference, expected_url)
-    assert reference.svg
+    assert reference.find("svg")
 
 
 def assert_reference_is_not_external(reference) -> None:
-    assert "internal" in reference["class"]  # not external == internal
+    assert "internal" in reference.attrs["class"]  # not external == internal
     assert "target" not in reference.attrs
     assert "rel" not in reference.attrs
 
@@ -56,5 +56,5 @@ def assert_referrer_enabled_reference(reference) -> None:
 def assert_reference_is_external_with_referrer(
     reference, expected_url: str
 ) -> None:
-    assert reference["href"] == expected_url
+    assert reference.attrs["href"] == expected_url
     assert_referrer_enabled_reference(reference)

@@ -30,8 +30,8 @@ dependencies = ["Sphinx>=7.3", "sphinxcontrib-extdevhelper-kasane"]
 dynamic = ["version"]
 
 [project.optional-dependencies]
-testing = ["pytest", "pytest-randomly", "defusedxml", "beautifulsoup4"]
-typecheck = ["mypy", "types-docutils", "types-beautifulsoup4"]
+testing = ["pytest", "pytest-randomly", "defusedxml", "turbohtml"]
+typecheck = ["mypy", "types-docutils"]
 lint = ["flake8", "black", "isort", "autoflake", "pyupgrade"]
 dev = ["taskipy"]
 
